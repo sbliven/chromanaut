@@ -27,6 +27,7 @@
     "color-space": "^1.16.0",
     "eslint": "^3.9.1",
     "eslint-loader": "^1.6.1",
+    "isosurface": "^1.0.0",
     "jsdom": "^11.11.0",
     "mocha": "^5.2.0",
     "request": "^2.87.0",
