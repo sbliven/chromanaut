@@ -1,5 +1,8 @@
 // Utility functions, mostly mathematical
 
+/** Tolerance for floating point equivalence */
+export const tol = 1e-16;
+
 /**
  * Euclidean distance squared between two arrays
  */

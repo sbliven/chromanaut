@@ -1,5 +1,5 @@
 import {marchingCubes, Mesh, Potential, Vector3} from 'isosurface';
-import {norm, dot, planeLineIntersection, sub} from './util';
+import {norm, dot, planeLineIntersection, sub, tol} from './util';
 
 /**
  * Represents a 3D grid of points
@@ -46,7 +46,7 @@ export class Grid {
         const newpos: Vector3[] = mesh.positions.map((p) => this._interpolate(normal, p));
         
         // Compute the set of mesh edges that actually cross the grid
-        
+                
         // Use JSON.stringify(x.sort) as the key for x
         const edges: Map<string, [number, number]> = new Map<string, [number, number]>();
         /**
@@ -54,15 +54,15 @@ export class Grid {
          * diagonally)
          */
         const isGridEdge = function(edge: [number, number]) {            
+            // Requirement: At least one coordinate should be constant and integral
             const a = mesh.positions[edge[0]],
                   b = mesh.positions[edge[1]];
-            let moving = 0;
             for(let i=0;i<a.length; i++) {
-                if(a[i] - b[i] != 0) {
-                    moving++;
+                if(Math.abs(a[i] - b[i]) < tol && Math.abs(Math.floor(a[i]) - a[i]) < tol ) {
+                    return true;
                 }
             }
-            return moving == 1;
+            return false;
         }
 
         for( let celli = 0; celli<mesh.cells.length; celli++ ) {
@@ -70,8 +70,8 @@ export class Grid {
             if(cell.length % 3 != 0) {
                 throw new Error("Malformed mesh. Expected cells to be triangles.")
             }
-            for(let i = 0; i< cell.length; i+=3) {
-                const edge: [number, number] = [cell[i], cell[i+1]];
+            for(let i = 0; i< cell.length; i++) {
+                const edge: [number, number] = [cell[i], cell[(i+1)%cell.length]];
                 edge.sort();
                 const edgeStr = JSON.stringify(edge);
 
@@ -97,8 +97,6 @@ export class Grid {
      *  one fractional coordinate (indicating the plane crosses between two grid points
      */
     _interpolate(normal: Vector3, gridPt: Vector3): Vector3 {
-        const tol = 1e-16; // tolerance for being directly on a vertex
-
         // gridPt should lie on an edge, so at most one dimension should be non-integer
         let axis: number|null = null;
         for(let i=0; i< gridPt.length; i++) {

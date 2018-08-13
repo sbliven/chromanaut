@@ -64,18 +64,21 @@ describe('Grid', function() {
         it('simple aligned grid, z=.5', function() {
             let points = newGrid(2);
             let grid = new Grid(points);
-                        console.log(JSON.stringify(grid));
+//                        console.log(JSON.stringify(grid));
 
             let z = .5;
             let mesh = grid.intersectWithPlane([0,0,1/z]);
             
             let expectedPos = [[0,0,z], [1,0,z], [1,1,z], [0,1,z]],
-                expectedTri = [[1, 2, 0], [2, 3, 0]];
+                expectedTri = [[1, 2, 0], [2, 3, 0]],
+                expectedEdg = [[1,2], [0,1], [2,3], [0, 3]];
             let resultPos = mesh.positions,
-                resultTri = mesh.cells;
+                resultTri = mesh.cells,
+                resultEdg = mesh.edges;
             
             expect(resultPos).to.deep.equal(expectedPos);
             expect(resultTri).to.deep.equal(expectedTri);
+            expect(resultEdg).to.deep.equal(expectedEdg);
 //            console.log(JSON.stringify(mesh));
         });
         it('skewy grid', function() {
@@ -86,21 +89,23 @@ describe('Grid', function() {
                 x*basis[0][2] + y*basis[1][2] + z*basis[2][2],
             ]);
             let grid = new Grid(points);
-            console.log(JSON.stringify(grid));
+//            console.log(JSON.stringify(grid));
             
             let z = 1.5;
             let mesh = grid.intersectWithPlane([0,0,1/z]);
             
             let expectedPos = [[1,.5, z], [.5, 1, z], [1.5, 1, z], [1, 1.5, z], [1.5, .5, z], [.5, 1.5, z]],
-                expectedTri = [[2,5,3],[4,5,2],[4,1,5],[4,0,1]];
+                expectedTri = [[2,5,3],[4,5,2],[4,1,5],[4,0,1]],
+                expectedEdg = [[3,5], [2,3], [2,4], [1,5], [0,4], [0,1]];
             let resultPos = mesh.positions,
-                resultTri = mesh.cells;
+                resultTri = mesh.cells,
+                resultEdg = mesh.edges;
 
-            console.log(JSON.stringify(mesh));
+//            console.log(JSON.stringify(mesh));
 
             expect(resultPos).to.deep.equal(expectedPos);
             expect(resultTri).to.deep.equal(expectedTri);
-
+            expect(resultEdg).to.deep.equal(expectedEdg);
         });
         it('scaled aligned grid, z=.5', function() {
             let points = newGrid(2, (x,y,z) => [2*x, 3*y, z]);
@@ -111,13 +116,16 @@ describe('Grid', function() {
             let mesh = grid.intersectWithPlane([0,0,1/z]);
             
             let expectedPos = [[0,0,z], [2,0,z], [2,3,z], [0,3,z]],
-                expectedTri = [[1, 2, 0], [2, 3, 0]];
+                expectedTri = [[1, 2, 0], [2, 3, 0]],
+                expectedEdg = [[1,2], [0,1], [2,3], [0, 3]];
             let resultPos = mesh.positions,
-                resultTri = mesh.cells;
+                resultTri = mesh.cells,
+                resultEdg = mesh.edges;
             
 //            console.log(JSON.stringify(mesh));
             expect(resultPos).to.deep.equal(expectedPos);
             expect(resultTri).to.deep.equal(expectedTri);
+            expect(resultEdg).to.deep.equal(expectedEdg);
         });
 
     });
