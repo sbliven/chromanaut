@@ -64,7 +64,8 @@ describe('Grid', function() {
         it('simple aligned grid, z=.5', function() {
             let points = newGrid(2);
             let grid = new Grid(points);
-            
+                        console.log(JSON.stringify(grid));
+
             let z = .5;
             let mesh = grid.intersectWithPlane([0,0,1/z]);
             
@@ -80,9 +81,9 @@ describe('Grid', function() {
         it('skewy grid', function() {
             let basis = [[1,0,1], [0,1,1], [1,1,1]];
             let points = newGrid(2, (x,y,z) => [
-                x*(basis[0][0]+basis[1][0]+basis[2][0]),
-                y*(basis[0][1]+basis[1][1]+basis[2][1]),
-                z*(basis[0][2]+basis[1][2]+basis[2][2]),
+                x*basis[0][0] + y*basis[1][0] + z*basis[2][0],
+                x*basis[0][1] + y*basis[1][1] + z*basis[2][1],
+                x*basis[0][2] + y*basis[1][2] + z*basis[2][2],
             ]);
             let grid = new Grid(points);
             console.log(JSON.stringify(grid));
@@ -90,8 +91,8 @@ describe('Grid', function() {
             let z = 1.5;
             let mesh = grid.intersectWithPlane([0,0,1/z]);
             
-            let expectedPos = [[1,.5, z], [.5, 1, z], [.5, 1.5, z], [1, 1.5, z], [1.5, 1, z], [1.5, .5, z]],
-                expectedTri = [[1, 2, 0], [2, 3, 0]];
+            let expectedPos = [[1,.5, z], [.5, 1, z], [1.5, 1, z], [1, 1.5, z], [1.5, .5, z], [.5, 1.5, z]],
+                expectedTri = [[2,5,3],[4,5,2],[4,1,5],[4,0,1]];
             let resultPos = mesh.positions,
                 resultTri = mesh.cells;
 
