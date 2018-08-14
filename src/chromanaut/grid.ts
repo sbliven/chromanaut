@@ -1,6 +1,7 @@
 import {marchingCubes, Mesh, Potential, Vector3} from 'isosurface';
 import {norm, dot, planeLineIntersection, sub, tol} from './util';
 
+export type AugmentedMesh = Mesh & {edges: [number, number][]};
 /**
  * Represents a 3D grid of points
  */
@@ -20,7 +21,7 @@ export class Grid {
      *
      * @param norm Plane non-zero normal vector
      */
-    intersectWithPlane(normal: Vector3): Mesh & {edges: [number, number][]} {
+    intersectWithPlane(normal: Vector3): AugmentedMesh {
         let d = norm(normal);
         // Check for all-zero normal.
         // Note that near-zero normals cause numerical instability.

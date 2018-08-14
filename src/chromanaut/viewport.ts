@@ -1,6 +1,7 @@
 import {SelectionManager} from "./selection";
 import {Color, rgb2css, inGamut, normalize, unnormalize} from "./color";
 import {clip} from './util';
+import {Grid, AugmentedMesh} from './grid';
 import {colorspace, rgb} from "color-space";
 
 //interface Projection2D<C extends Color> {
@@ -52,6 +53,9 @@ export interface ViewportAesthetics {
     cursorRadius?: number;
     /// Zoom cursor when clicked by this factor
     cursorZoom?: number;
+    /// Number of grid lines to draw, or zero to disable grid. May be a single number or one number per channel in the model colorspace
+    gridLines?: number | [number, number, number];
+    
 }
 
 /**
@@ -82,9 +86,9 @@ abstract class AxisAlignedViewport implements Viewport {
     protected aesthetics: ViewportAesthetics;
     protected buttonState: number;
     
-    constructor(protected model: SelectionManager,
-                protected space: colorspace,
-                protected canvas: HTMLCanvasElement,
+    constructor(protected readonly model: SelectionManager,
+                protected readonly space: colorspace,
+                protected readonly canvas: HTMLCanvasElement,
                 aesthetics?: ViewportAesthetics) {
         model.addEventListener("colorselected", this.update.bind(this));
         canvas.addEventListener('mousemove', this.moveHandler.bind(this));
@@ -270,8 +274,10 @@ abstract class AxisAlignedViewport implements Viewport {
  * A 2D viewport showing a slice through color space
  */
 export class ColorSlice extends AxisAlignedViewport{
-    xaxis: number;
-    yaxis: number;
+    protected readonly xaxis: number;
+    protected readonly yaxis: number;
+    protected grid?: Grid; /// 3D grid, initialized if needed
+    protected gridMesh?: [[number, number], [number, number]][]; /// 2D projected grid, initialized if needed
 
     constructor(model: SelectionManager,
                 space: colorspace,
@@ -282,6 +288,14 @@ export class ColorSlice extends AxisAlignedViewport{
         this.xaxis = xaxis != undefined ? xaxis : 0;
         this.yaxis = yaxis != undefined ? yaxis : 1;
         this.update();
+    }
+    
+    setAesthetics(aesthetics: ViewportAesthetics, update?: boolean): void {
+        // reset grid if needed
+        if(JSON.stringify(aesthetics.gridLines) != JSON.stringify(this.aesthetics.gridLines)) {
+            this.grid = undefined;
+        }
+        super.setAesthetics(aesthetics, update);
     }
     
     posFromColor(color: Color): [number, number] | null {
@@ -304,8 +318,6 @@ export class ColorSlice extends AxisAlignedViewport{
     }
 
     overlay(ctx: CanvasRenderingContext2D, bb: [number,number,number,number]): void {
-        let w = bb[2],
-            h = bb[3];
         // save context state
         let ctxLineWidth = ctx.lineWidth,
             ctxStrokeStyle = ctx.strokeStyle,
@@ -318,7 +330,20 @@ export class ColorSlice extends AxisAlignedViewport{
         //ctx.rect(bb[0],bb[1],w,h);
         //ctx.stroke();
         
+        // Grid
+        this._drawGrid(ctx, bb);
+        
         // Cursor
+        this._drawCursor(ctx, bb);
+        
+        // restore styles
+        ctx.lineWidth = ctxLineWidth;
+        ctx.strokeStyle = ctxStrokeStyle;
+        ctx.fillStyle = ctxFillStyle;
+    }
+    _drawCursor(ctx: CanvasRenderingContext2D, bb: [number,number,number,number]) {
+        let w = bb[2],
+            h = bb[3];
         if( this.aesthetics.cursor === undefined || this.aesthetics.cursor == "circle" || this.aesthetics.cursor == "crosshair") {
             const crosshairStyle = "grey";
         
@@ -356,11 +381,97 @@ export class ColorSlice extends AxisAlignedViewport{
                 }
             }
         }
+    }
+    
+    _drawGrid(ctx: CanvasRenderingContext2D, bb: [number,number,number,number]) {
+        // Create grid if needed
+        if(!this.grid && this.aesthetics.gridLines) {
+            debugger;
+            if(this.model.space.channel.length != 3 ) {
+                console.warn(`Drawing grids with ${this.model.space.channel.length} channels will not work.`);
+                return;
+            }
+            if(this.space.channel.length != 3 ) {
+                console.warn(`Drawing grids with ${this.space.channel.length} channels will not work.`);
+                return;
+            }
+            
+            let gridLines;
+            if(typeof(this.aesthetics.gridLines) === "number") {
+                gridLines = new Array(3).fill(this.aesthetics.gridLines);
+            } else {
+                if(!(this.aesthetics.gridLines instanceof Array) ||
+                   this.aesthetics.gridLines.length != 3) {
+                    throw new Error("Illegal gridLines parameter. Should be number or array with one number per channel.")
+                }
+                gridLines = this.aesthetics.gridLines;
+            }
+            
+            const points = new Array<[number, number, number][][]>(gridLines[0]);
+            for(let x = 0; x < gridLines[0]; x ++) {
+                let yarr = new Array<[number, number, number][]>(gridLines[1]);
+                points[x] = yarr;
+                for(let y = 0; y < gridLines[1]; y++) {
+                    let zarr = new Array<[number, number, number]>(gridLines[2]);
+                    yarr[y] = zarr;
+                    for(let z = 0; z < gridLines[2]; z++ ) {
+                        let normColor: Color = [x/(gridLines[0]-1), y/(gridLines[1]-1), z/(gridLines[2]-1)];
+                        // if gridLines[i] <= 0 it will be disabled, so just set that to the min
+                        normColor = normColor.map( (x) => Math.max(x, 0))
+                        let modelColor = unnormalize(this.model.space, normColor)
+                        let localColor = this.model.space[this.space.name](modelColor);
+                        zarr[z] = modelColor as [number, number, number];
+                    }
+                }
+            }
+            this.grid = new Grid(points);
+        }
+        // Now project grid to Axis if needed
+        if(this.grid && !this.gridMesh) {
+            // Current selection, in viewport colorspace
+            let selection: Color | null = this.model.space[this.space.name](this.model.selection);
+            if(selection !== null) {
+                let plane: [number, number, number] = [0, 0, 0];
+                for(let i=0;i<3;i++) {  
+                    plane[i] = 1/selection[i];
+                }
+                plane[this.xaxis] = 0;
+                plane[this.yaxis] = 0;
+                
+                let mesh = this.grid.intersectWithPlane(plane);
+                
+                // Project mesh onto axes
+                const points: ([number, number]|null)[] = [];
+                for(let i = 0; i< mesh.positions.length; i++) {
+                    const pos = this.posFromColor(mesh.positions[i]);
+                    points.push(pos);
+                }
+                
+                this.gridMesh = [];
+                for(let i = 0; i< mesh.edges.length; i++) {
+                    const a = points[mesh.edges[i][0]],
+                          b = points[mesh.edges[i][1]];
+                    if(a !== null && b !== null) {
+                        this.gridMesh.push([a, b]);
+                    }
+                }
+            }
+        }
         
-        // restore styles
-        ctx.lineWidth = ctxLineWidth;
-        ctx.strokeStyle = ctxStrokeStyle;
-        ctx.fillStyle = ctxFillStyle;
+        // Finally, draw the mesh
+        if(this.gridMesh) {
+            //ctx.setStrokeStyle('solid black 1px');
+            for(let i=0; i< this.gridMesh.length; i++) {
+                const a = this.gridMesh[i][0],
+                      b = this.gridMesh[i][1];
+                ctx.beginPath();
+                ctx.moveTo(a[0],a[1]);
+                ctx.lineTo(b[0],b[1]);
+                ctx.stroke();
+            }
+        }
+            
+        
     }
 }
 
