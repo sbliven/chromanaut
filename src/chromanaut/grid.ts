@@ -15,13 +15,13 @@ export class Grid {
      * Takes the grid and cuts it with a plane.
      * This results in a polygonal mesh
      *
-     * The plane is specified by a normal vector (a,b,c). Points are then in the plane if
+     * The plane is specified by a normal vector and a point. Points are then in the plane if
      *
-     *    a*x + b*y + c*z = 1
+     *    n*(x-x0) = 0
      *
      * @param norm Plane non-zero normal vector
      */
-    intersectWithPlane(normal: Vector3): AugmentedMesh {
+    intersectWithPlane(normal: Vector3, point: Vector3): AugmentedMesh {
         let d = norm(normal);
         // Check for all-zero normal.
         // Note that near-zero normals cause numerical instability.
@@ -32,7 +32,7 @@ export class Grid {
         let planeDist: Potential = (function(grid) {
             return function(x: number, y: number, z: number): number {
                 let pos: Vector3 = grid[x][y][z];
-                return (dot(pos, normal) - 1)/d;
+                return dot(sub(pos, point), normal)/d;
             }
         })(this.grid);
         
@@ -44,7 +44,7 @@ export class Grid {
 
         
         // Apply interpolation to all points
-        const newpos: Vector3[] = mesh.positions.map((p) => this._interpolate(normal, p));
+        const newpos: Vector3[] = mesh.positions.map((p) => this._interpolate(normal, point, p));
         
         // Compute the set of mesh edges that actually cross the grid
                 
@@ -93,11 +93,12 @@ export class Grid {
      * we need to re-do this interpolation to find the exact plane-line
      * intersection for that grid edge.
      * 
-     * @param normal Plane to interpolate to
+     * @param normal Plane normal
+     * @param x0 A point on the plane
      * @param gridPt Index in grid near the plane. Should have two integer coordinates and
      *  one fractional coordinate (indicating the plane crosses between two grid points
      */
-    _interpolate(normal: Vector3, gridPt: Vector3): Vector3 {
+    _interpolate(normal: Vector3, x0: Vector3, gridPt: Vector3): Vector3 {
         // gridPt should lie on an edge, so at most one dimension should be non-integer
         let axis: number|null = null;
         for(let i=0; i< gridPt.length; i++) {
@@ -126,7 +127,7 @@ export class Grid {
               upperVert = this.grid[gridUpperVert[0]][gridUpperVert[1]][gridUpperVert[2]];
 
         // project line between vertices onto the plane
-        let projected: number[] | null = planeLineIntersection(normal, lowerVert, sub(upperVert, lowerVert));
+        let projected: number[] | null = planeLineIntersection(normal, x0, sub(upperVert, lowerVert), lowerVert);
 
         if(projected === null) {
             throw new Error(`Plane ${normal} doesn't bisect ${lowerVert} -> ${upperVert}`);

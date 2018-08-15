@@ -407,6 +407,8 @@ export class ColorSlice extends AxisAlignedViewport{
                 gridLines = this.aesthetics.gridLines;
             }
             
+            // Grid points are evenly spaced in the model space, but
+            // transformed to the viewport space
             const points = new Array<[number, number, number][][]>(gridLines[0]);
             for(let x = 0; x < gridLines[0]; x ++) {
                 let yarr = new Array<[number, number, number][]>(gridLines[1]);
@@ -431,14 +433,13 @@ export class ColorSlice extends AxisAlignedViewport{
             // Current selection, in viewport colorspace
             let selection: Color | null = this.model.space[this.space.name](this.model.selection);
             if(selection !== null) {
-                let plane: [number, number, number] = [0, 0, 0];
-                for(let i=0;i<3;i++) {  
-                    plane[i] = 1/selection[i];
-                }
+                // Use plane perpendicular to this viewport
+                let plane: [number, number, number] = [1,1,1],
+                    x0 = Array.from(selection) as [number, number, number];
                 plane[this.xaxis] = 0;
                 plane[this.yaxis] = 0;
                 
-                let mesh = this.grid.intersectWithPlane(plane);
+                let mesh = this.grid.intersectWithPlane(plane, x0);
                 
                 // Project mesh onto axes
                 const points: ([number, number]|null)[] = [];
@@ -461,12 +462,16 @@ export class ColorSlice extends AxisAlignedViewport{
         // Finally, draw the mesh
         if(this.gridMesh) {
             //ctx.setStrokeStyle('solid black 1px');
+            let x0 = bb[0],
+                y0 = bb[1],
+                w = bb[2],
+                h = bb[3];
             for(let i=0; i< this.gridMesh.length; i++) {
                 const a = this.gridMesh[i][0],
                       b = this.gridMesh[i][1];
                 ctx.beginPath();
-                ctx.moveTo(a[0],a[1]);
-                ctx.lineTo(b[0],b[1]);
+                ctx.moveTo(a[0]*w+x0,a[1]*h+y0);
+                ctx.lineTo(b[0]*w+x0,b[1]*h+y0);
                 ctx.stroke();
             }
         }

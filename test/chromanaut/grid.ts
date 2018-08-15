@@ -67,7 +67,7 @@ describe('Grid', function() {
 //                        console.log(JSON.stringify(grid));
 
             let z = .5;
-            let mesh = grid.intersectWithPlane([0,0,1/z]);
+            let mesh = grid.intersectWithPlane([0,0,1], [0,0,z]);
             
             let expectedPos = [[0,0,z], [1,0,z], [1,1,z], [0,1,z]],
                 expectedTri = [[1, 2, 0], [2, 3, 0]],
@@ -92,7 +92,7 @@ describe('Grid', function() {
 //            console.log(JSON.stringify(grid));
             
             let z = 1.5;
-            let mesh = grid.intersectWithPlane([0,0,1/z]);
+            let mesh = grid.intersectWithPlane([0,0,1], [0,0,z]);
             
             let expectedPos = [[1,.5, z], [.5, 1, z], [1.5, 1, z], [1, 1.5, z], [1.5, .5, z], [.5, 1.5, z]],
                 expectedTri = [[2,5,3],[4,5,2],[4,1,5],[4,0,1]],
@@ -113,7 +113,7 @@ describe('Grid', function() {
 //            console.log(JSON.stringify(grid));
 
             let z = .5;
-            let mesh = grid.intersectWithPlane([0,0,1/z]);
+            let mesh = grid.intersectWithPlane([0,0,1], [0,0,z]);
             
             let expectedPos = [[0,0,z], [2,0,z], [2,3,z], [0,3,z]],
                 expectedTri = [[1, 2, 0], [2, 3, 0]],

@@ -4,7 +4,7 @@ import * as spaces from "color-space";
 
 export function rgbPicker(canvas: HTMLCanvasElement, selection?: SelectionManager) {
     if(selection === undefined) {
-        selection = new SelectionManager([0,0,0], spaces.rgb);
+        selection = new SelectionManager([128,128,128], spaces.rgb);
     }
     
     let stripWidth = 15;
@@ -24,7 +24,8 @@ export function rgbPicker(canvas: HTMLCanvasElement, selection?: SelectionManage
         boundingBox: [0, 0, canvas.width, canvas.height - stripWidth],
         cursor: "crosshair",
         cursorRadius: 5,
-        cursorZoom: 1.5
+        cursorZoom: 1.5,
+        gridLines: 8
     };
     let view2 = new ColorSlice(selection, spaces.rgb, 
                                canvas, 0, 1, aesthetics2);
@@ -38,7 +39,7 @@ export function rgbPicker(canvas: HTMLCanvasElement, selection?: SelectionManage
 export function hslPicker(canvas1: HTMLCanvasElement, selection?: SelectionManager) {
     if(selection === undefined) {
         // RGB
-        selection = new SelectionManager([0,0,0], spaces.hsl);
+        selection = new SelectionManager([128,128,128], spaces.hsl);
     }
     
     let stripWidth = 15;

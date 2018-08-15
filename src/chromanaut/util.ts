@@ -103,7 +103,7 @@ export function scale(x: number[], s: number) {
  * 
  * The plane is defined by a normal vector n satisfying
  *
- *   n*x = 1
+ *   n*(x-x0) = 0
  *
  * The line is defined by a point p0 and a vector l satisfying
  *
@@ -113,27 +113,13 @@ export function scale(x: number[], s: number) {
  * returns null. In this case the caller should check if p0 satisfies the plane equation to
  * determine whether the whole line is in the plane or parallel to it.
  *
- * @param plane Plane normal, with the length providing the distance of the plane from the origin
- * @param p0 A point on the line
+ * @param plane Plane normal
+ * @param x0 Point on the plane
  * @param line A vector parallel to the line
+ * @param p0 A point on the line
  * @return The single point of intertersection, or null if the line and plane are parallel
  */
-export function planeLineIntersection(plane: number[], p0: number[], line: number[]): number[] | null {
-    // find a point in our plane
-    // Use the closest axis-crossing to the origin
-    let maxdim = 0,
-        maxval = plane[0];
-    for(let i=1;i<plane.length;i++) {
-        if( plane[i] > maxval) {
-            maxdim = i;
-            maxval = plane[i]
-        }
-    }
-    let x0 = new Array(plane.length).fill(0);
-    x0[maxdim] = 1/maxval;
-    
-//    console.log(`x0=${x0}`);
-    
+export function planeLineIntersection(plane: number[], x0: number[], line: number[], p0: number[]): number[] | null {
     // d = (x0 - p0)*n / l*n
     const offset = sub(x0, p0),
           numerator = dot(offset, plane),
