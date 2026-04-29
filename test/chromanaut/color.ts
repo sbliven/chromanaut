@@ -1,7 +1,6 @@
-import 'mocha';
 import {normalize, unnormalize} from '../../src/chromanaut/color';
 import {rgb} from 'color-space';
-import {expect} from 'chai';
+import {describe, expect, it} from 'vitest';
 
 describe('chromanaut/color.js', function() {
     describe('normalize function', function() {

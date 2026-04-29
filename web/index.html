@@ -1,92 +1,72 @@
-<!doctype HTML>
-<html>
-    <head>
-        <title>Chromanaut demo</title>
-        
-        <link rel="stylesheet" href="assets/css/bootstrap.min.css" />
-        <link rel="stylesheet" href="assets/css/main.css" />
-        
-        <script src="chromanaut.js"></script>
-    </head>
-    <body>
-        <div class="container">
-            <div class="jumbotron">
-                <h1>Chromanaut demo</h1>
-            </div>
-            <div class="row">
-                <div class="col-lg-6">
-                    <canvas id="colorpicker2d" width="400" height="200"></canvas>
-                </div>
-                <div class="col-lg-6">
-                    <canvas id="colorpickerRad" width="400" height="200"></canvas>
-                </div>
-            </div>
-            <div class="row"> 
-                <form>
-                    <div class="col">
-                        <label for="axis1">R</label>
-                        <input type="text" name="axis1" id="axis1" value="0" size="4"></input>
-                        <label for="axis2">G</label>
-                        <input type="text" name="axis2" id="axis2" value="0" size="4"></input>
-                        <label for="axis3">B</label>
-                        <input type="text" name="axis3" id="axis3" value="0" size="4"></input>
-                    </div>
-                </form>
-            </div>
-            <div class="row">
-                <div id="myswatch" class="swatch"></div>
-            </div>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chromanaut Embed Demo</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        color: #1a1a1a;
+      }
+      .layout {
+        max-width: 840px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 16px;
+      }
+      .swatch {
+        width: 96px;
+        height: 48px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+      }
+      .row {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .muted {
+        color: #666;
+      }
+    </style>
+    <script src="./chromanaut-element.js"></script>
+  </head>
+  <body>
+    <main class="layout">
+      <h1>Chromanaut Internal Embed Demo</h1>
+      <p class="muted">Drop-in web component integration target for internal pages.</p>
+      <section class="card">
+        <chromanaut-picker id="picker" mode="rgb" width="640" height="320" value="255,255,0"></chromanaut-picker>
+        <div class="row" style="margin-top: 16px;">
+          <div>
+            <strong>Current value</strong>
+            <div id="value" class="muted">255,255,0</div>
+          </div>
+          <div>
+            <strong>Swatch</strong>
+            <div id="swatch" class="swatch"></div>
+          </div>
         </div>
+      </section>
+    </main>
+    <script>
+      const picker = document.getElementById("picker");
+      const value = document.getElementById("value");
+      const swatch = document.getElementById("swatch");
 
-        
-        <script src="assets/js/jquery-3.3.1.slim.min.js"></script>
-        <script src="assets/js/popper.min.js"></script>
-        <script src="assets/js/bootstrap.min.js" ></script>
-        <script>
+      function update(color) {
+        value.textContent = color.join(",");
+        swatch.style.backgroundColor = `rgb(${Math.floor(color[0])}, ${Math.floor(color[1])}, ${Math.floor(color[2])})`;
+      }
 
-var picker, space, picker2, swatch;
-$(document).ready( function() {    
-    picker = chromanaut.rgbPicker($("#colorpicker2d")[0]);
-    space = picker.space;
-    space.selection = [255,255,0];
-    picker2 = chromanaut.hslPicker($("#colorpickerRad")[0], space);
-    
-    // sync text boxes to colorspace
-    space.addEventListener('colorselected', function(e) {
-        let color = e.detail.color;
-        $("#axis1").val(color[0]);
-        $("#axis2").val(color[1]);
-        $("#axis3").val(color[2]);
-    });
-    
-    function parseColor(colorStr) {
-        let color = colorStr.map(parseFloat);
-        if( color.findIndex(isNaN) < 0 ) {
-            return color;
-        } else {
-            return null;
-        }
-    }
-    function updateColorFromForm(evt) {
-        let colorStr = [
-            $("#axis1").val(),
-            $("#axis2").val(),
-            $("#axis3").val()
-        ];
-        let color = parseColor(colorStr);
-        if( color ) {
-            space.selection = color;
-        }
-    }
-    
-    $("#axis1").on('change', updateColorFromForm);
-    $("#axis2").on('change', updateColorFromForm);
-    $("#axis3").on('change', updateColorFromForm);
-    
-    // Create swatch
-    swatch = new chromanaut.Swatch(space, $("#myswatch")[0]);
-    swatch.update();
-});
-        </script>
-    </body>
+      picker.addEventListener("colorchange", (event) => update(event.detail.color));
+      update([255, 255, 0]);
+    </script>
+  </body>
 </html>
