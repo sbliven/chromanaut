@@ -2,8 +2,9 @@
 // Project:  color-space types
 // Definitions by: Spencer Bliven
 
+declare module "color-space" {
 // color convertor function type
-export type colorConvertor = (source: number[] | null) => number[] | null;
+export type colorConvertor = (_source: number[] | null) => number[] | null;
 
 // 
 export type colorspace = {
@@ -57,3 +58,4 @@ export const tsl: colorspace;
 export const yes: colorspace;
 export const osaucs: colorspace;
 export const hsp: colorspace;
+}

@@ -1,7 +1,6 @@
 import {SelectionManager} from "./selection";
 import {Color, rgb2css, inGamut, normalize, unnormalize} from "./color";
-import {clip} from './util';
-import {Grid, AugmentedMesh} from './grid';
+import {Grid} from './grid';
 import {colorspace, rgb} from "color-space";
 
 //interface Projection2D<C extends Color> {
@@ -184,7 +183,7 @@ abstract class AxisAlignedViewport implements Viewport {
      * @param color
      * @return x, y fractional pixel coordinate (origin in the top-left, 0-1)
      */
-    abstract posFromColor(color: Color): [number, number] | null;
+    abstract posFromColor(_color: Color): [number, number] | null;
 
     /**
      * Converts a pixel coordinate to a color in this viewport's colorspace
@@ -198,7 +197,7 @@ abstract class AxisAlignedViewport implements Viewport {
      * @param y pixel row index in [0, 1)
      * @return a color, with axes orthogonal to this slice taken from the selected color
      */
-    abstract colorFromPos(x: number, y: number): Color | null;
+    abstract colorFromPos(_x: number, _y: number): Color | null;
 
     /**
      * Handle mouse motion events
@@ -386,7 +385,6 @@ export class ColorSlice extends AxisAlignedViewport{
     _drawGrid(ctx: CanvasRenderingContext2D, bb: [number,number,number,number]) {
         // Create grid if needed
         if(!this.grid && this.aesthetics.gridLines) {
-            debugger;
             if(this.model.space.channel.length != 3 ) {
                 console.warn(`Drawing grids with ${this.model.space.channel.length} channels will not work.`);
                 return;
@@ -421,7 +419,6 @@ export class ColorSlice extends AxisAlignedViewport{
                         // if gridLines[i] <= 0 it will be disabled, so just set that to the min
                         normColor = normColor.map( (x) => Math.max(x, 0))
                         let modelColor = unnormalize(this.model.space, normColor)
-                        let localColor = this.model.space[this.space.name](modelColor);
                         zarr[z] = modelColor as [number, number, number];
                     }
                 }

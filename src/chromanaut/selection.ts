@@ -12,13 +12,7 @@ type EventTypes = "colorselected";
 export class SelectionManager implements EventTarget {
     private _selection: Color;
     public readonly space: colorspace;
-    
-    // EventTarget function declarations
-    addEventListener: (type: EventTypes, listener: EventListenerOrEventListenerObject | null,
-                      options?: boolean | AddEventListenerOptions) => void;
-    dispatchEvent: (evt: Event) => boolean;
-    removeEventListener: (type: EventTypes, listener?: EventListenerOrEventListenerObject | null,
-                         options?: EventListenerOptions | boolean) => void;
+    private readonly target: Text;
     
     /**
      * @param selection Initial selected color
@@ -34,12 +28,19 @@ export class SelectionManager implements EventTarget {
         }
 
         // Create a DOM EventTarget object
-        var target: Text = document.createTextNode("");
+        this.target = document.createTextNode("");
+    }
 
-        // Pass EventTarget interface calls to DOM EventTarget object
-        this.addEventListener = target.addEventListener.bind(target);
-        this.removeEventListener = target.removeEventListener.bind(target);
-        this.dispatchEvent = target.dispatchEvent.bind(target);
+    addEventListener(type: EventTypes, listener: EventListenerOrEventListenerObject | null, options?: boolean | AddEventListenerOptions): void {
+        this.target.addEventListener(type, listener, options);
+    }
+
+    removeEventListener(type: EventTypes, listener?: EventListenerOrEventListenerObject | null, options?: EventListenerOptions | boolean): void {
+        this.target.removeEventListener(type, listener ?? null, options);
+    }
+
+    dispatchEvent(evt: Event): boolean {
+        return this.target.dispatchEvent(evt);
     }
     
     get selection(): Color {

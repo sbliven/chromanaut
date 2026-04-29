@@ -2,39 +2,49 @@
   "name": "chromanaut",
   "version": "0.0.1",
   "description": "Exploring color spaces in your browser",
-  "main": "dist/chromanaut.js",
-  "browser": "chromanaut",
+  "main": "./dist/chromanaut.umd.js",
+  "module": "./dist/chromanaut.js",
+  "types": "./dist/entry.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/entry.d.ts",
+      "import": "./dist/chromanaut.js",
+      "require": "./dist/chromanaut.umd.js"
+    },
+    "./element": {
+      "types": "./dist/component/chromanaut-element.d.ts",
+      "import": "./dist/chromanaut-element.js",
+      "default": "./dist/chromanaut-element.iife.js"
+    }
+  },
   "scripts": {
-    "build": "webpack && cp dist/chromanaut.js web/chromanaut.js",
-    "watch": "webpack --watch",
-    "clean": "rm -rf dist web/chromanaut.js",
-    "docs": "typedoc --mode file --ignoreCompilerErrors --out docs/ src/",
-    "test": "mocha -r ts-node/register -r amd-loader test/**/*.ts"
+    "clean": "rm -rf dist",
+    "dev": "vite --open /web/",
+    "build": "vite build && vite build --config vite.element.config.ts && cp dist/chromanaut.umd.js web/chromanaut.js && cp dist/chromanaut-element.iife.js web/chromanaut-element.js",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test vite.config.ts vite.element.config.ts eslint.config.mjs",
+    "test": "vitest run",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "npm run build && changeset publish"
   },
   "author": "Spencer Bliven",
   "license": "LGPL-3.0",
   "devDependencies": {
-    "@types/chai": "^4.1.4",
-    "@types/jsdom": "^11.0.6",
-    "@types/mocha": "^5.2.4",
-    "amd-loader": "0.0.8",
-    "babel-core": "^6.26.0",
-    "babel-loader": "^7.1.4",
-    "babel-plugin-add-module-exports": "^0.2.1",
-    "babel-preset-env": "^1.6.1",
-    "canvas": "^1.6.11",
-    "chai": "^4.1.2",
+    "@eslint/js": "^9.25.1",
+    "@changesets/cli": "^2.29.2",
+    "@types/node": "^22.15.2",
+    "@types/jsdom": "^21.1.7",
+    "@typescript-eslint/eslint-plugin": "^8.30.1",
+    "@typescript-eslint/parser": "^8.30.1",
     "color-space": "^1.16.0",
-    "eslint": "^3.9.1",
-    "eslint-loader": "^1.6.1",
+    "eslint": "^9.25.1",
+    "globals": "^16.0.0",
     "isosurface": "^1.0.0",
-    "jsdom": "^11.11.0",
-    "mocha": "^5.2.0",
-    "request": "^2.87.0",
-    "ts-loader": "^4.2.0",
-    "ts-node": "^7.0.0",
-    "typescript": "^2.8.3",
-    "webpack": "^4.4.1",
-    "webpack-cli": "^2.0.12"
+    "jsdom": "^26.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^5.4.19",
+    "vitest": "^2.1.9"
   }
 }

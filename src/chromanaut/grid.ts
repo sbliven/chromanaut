@@ -44,7 +44,7 @@ export class Grid {
 
         
         // Apply interpolation to all points
-        const newpos: Vector3[] = mesh.positions.map((p) => this._interpolate(normal, point, p));
+        const newpos: Vector3[] = mesh.positions.map((p: Vector3) => this._interpolate(normal, point, p));
         
         // Compute the set of mesh edges that actually cross the grid
                 
@@ -76,7 +76,7 @@ export class Grid {
                 edge.sort();
                 const edgeStr = JSON.stringify(edge);
 
-                if(!(edgeStr in edges) && isGridEdge(edge)) {
+                if(!edges.has(edgeStr) && isGridEdge(edge)) {
                     edges.set(edgeStr, edge);
                 }
             }
@@ -113,9 +113,7 @@ export class Grid {
 
         if( axis === null) {
             // on a vertex
-            return this.grid[Math.round(gridPt[0])]
-                       [Math.round(gridPt[1])]
-                       [Math.round(gridPt[2])];
+            return this.grid[Math.round(gridPt[0])][Math.round(gridPt[1])][Math.round(gridPt[2])];
         }
 
         let gridLowerVert: Vector3 = gridPt.slice() as Vector3,

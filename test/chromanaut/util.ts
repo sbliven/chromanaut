@@ -1,8 +1,7 @@
 // Tests for util.ts
 
-import 'mocha';
 import {planeLineIntersection} from '../../src/chromanaut/util';
-import {expect} from 'chai';
+import {describe, expect, it} from 'vitest';
 
 describe('Util', function() {
     describe('planeLineIntersection', function() {

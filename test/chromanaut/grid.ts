@@ -1,7 +1,6 @@
-import 'mocha';
 import {Grid} from '../../src/chromanaut/grid';
-import {Vector3, Mesh} from 'isosurface';
-import {expect} from 'chai';
+import {Vector3} from 'isosurface';
+import {describe, expect, it} from 'vitest';
 
 function newGrid(dim: number | [number, number, number],
                  transform?: (x:number, y:number, z:number) => [number, number, number])
