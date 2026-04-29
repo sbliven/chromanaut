@@ -2,14 +2,14 @@
   "name": "chromanaut",
   "version": "0.0.1",
   "description": "Exploring color spaces in your browser",
-  "main": "./dist/chromanaut.umd.js",
+  "main": "./dist/chromanaut.js",
   "module": "./dist/chromanaut.js",
   "types": "./dist/entry.d.ts",
   "exports": {
     ".": {
       "types": "./dist/entry.d.ts",
       "import": "./dist/chromanaut.js",
-      "require": "./dist/chromanaut.umd.js"
+      "default": "./dist/chromanaut.js"
     },
     "./element": {
       "types": "./dist/component/chromanaut-element.d.ts",
@@ -20,7 +20,7 @@
   "scripts": {
     "clean": "rm -rf dist",
     "dev": "vite --open /web/",
-    "build": "vite build && vite build --config vite.element.config.ts && cp dist/chromanaut.umd.js web/chromanaut.js && cp dist/chromanaut-element.iife.js web/chromanaut-element.js",
+    "build": "vite build && vite build --config vite.element.config.ts && cp dist/chromanaut-element.iife.js web/chromanaut-element.js",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test vite.config.ts vite.element.config.ts eslint.config.mjs",

@@ -36,6 +36,5 @@ jobs:
       - name: Verify artifact outputs
         run: |
           test -f dist/chromanaut.js
-          test -f dist/chromanaut.umd.js
           test -f dist/chromanaut-element.js
           test -f dist/chromanaut-element.iife.js

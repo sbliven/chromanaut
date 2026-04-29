@@ -13,9 +13,9 @@ npm run build
 
 This builds:
 
-- Core library bundles in `dist/` (`chromanaut.js` ESM, `chromanaut.umd.js` UMD)
+- Core library bundle in `dist/` (`chromanaut.js` ESM)
 - Web component bundles in `dist/` (`chromanaut-element.js` ESM, `chromanaut-element.iife.js` browser script)
-- Internal demo assets copied to `web/chromanaut.js` and `web/chromanaut-element.js`
+- Internal demo asset copied to `web/chromanaut-element.js`
 
 ## Development
 

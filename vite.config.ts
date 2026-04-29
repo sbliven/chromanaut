@@ -7,8 +7,8 @@ export default defineConfig({
     lib: {
       entry: resolve(__dirname, "src/entry.ts"),
       name: "chromanaut",
-      formats: ["es", "umd"],
-      fileName: (format) => (format === "es" ? "chromanaut.js" : "chromanaut.umd.js")
+      formats: ["es"],
+      fileName: () => "chromanaut.js"
     }
   },
   test: {
